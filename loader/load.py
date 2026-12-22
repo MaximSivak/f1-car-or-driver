@@ -1,18 +1,22 @@
-"""Loader, part 1: download the RaceData archive, unzip it and inspect the tables.
+"""Loader: download the RaceData archive, inspect it, clean it and load it into PostgreSQL.
 
-Run from the project root:  python loader/load.py
+Run inside Docker:  docker compose up loader
+The paths below are relative: run from a folder that contains data/ and sql/.
 """
 
 import os
+import time
 import zipfile
 from pathlib import Path
 
 import pandas as pd
+import psycopg
 import requests
 
 DATA_URL = "https://github.com/TracingInsights/RaceData/releases/latest/download/data.zip"
 RAW_DIR = Path("data/raw")
 ZIP_PATH = RAW_DIR / "data.zip"
+SQL_DIR = Path("sql")
 
 TABLES = [
     "drivers", "constructors", "circuits", "races", "results",
@@ -21,6 +25,50 @@ TABLES = [
 
 SEASON_FROM = int(os.getenv("SEASON_FROM", "1994"))
 SEASON_TO = int(os.getenv("SEASON_TO", "2024"))
+
+# Columns we keep from each CSV and their names in the database.
+# Columns that are not listed here are dropped.
+COLUMNS = {
+    "drivers": {
+        "driverId": "driver_id", "driverRef": "driver_ref", "code": "code",
+        "forename": "forename", "surname": "surname", "dob": "dob",
+        "nationality": "nationality",
+    },
+    "constructors": {
+        "constructorId": "constructor_id", "constructorRef": "constructor_ref",
+        "name": "name", "nationality": "nationality",
+    },
+    "circuits": {
+        "circuitId": "circuit_id", "name": "name", "location": "location",
+        "country": "country", "lat": "lat", "lng": "lng",
+    },
+    "races": {
+        "raceId": "race_id", "year": "year", "round": "round",
+        "circuitId": "circuit_id", "name": "name", "date": "date",
+    },
+    "status": {"statusId": "status_id", "status": "status"},
+    "results": {
+        "raceId": "race_id", "driverId": "driver_id", "constructorId": "constructor_id",
+        "grid": "grid", "positionOrder": "position_order", "points": "points",
+        "laps": "laps", "milliseconds": "milliseconds", "statusId": "status_id",
+    },
+    "qualifying": {
+        "raceId": "race_id", "driverId": "driver_id", "constructorId": "constructor_id",
+        "position": "position", "q1": "q1_ms", "q2": "q2_ms", "q3": "q3_ms",
+    },
+    "lap_times": {
+        "raceId": "race_id", "driverId": "driver_id", "lap": "lap",
+        "position": "position", "milliseconds": "milliseconds",
+    },
+    "pit_stops": {
+        "raceId": "race_id", "driverId": "driver_id", "stop": "stop",
+        "lap": "lap", "milliseconds": "milliseconds",
+    },
+}
+
+# Lookup tables first, fact tables after them (facts reference lookups).
+LOOKUPS = ["drivers", "constructors", "circuits", "races", "status"]
+FACTS = ["results", "qualifying", "lap_times", "pit_stops"]
 
 
 def download():
@@ -44,8 +92,9 @@ def extract():
 
 
 def read_table(name):
-    """Read one CSV; '\\N' marks a missing value in the Ergast format."""
-    return pd.read_csv(RAW_DIR / f"{name}.csv", na_values="\\N")
+    """Read one CSV. Only '\\N' marks a missing value in the Ergast format,
+    so pandas must not treat other text such as 'NA' as missing."""
+    return pd.read_csv(RAW_DIR / f"{name}.csv", na_values=["\\N"], keep_default_na=False)
 
 
 def inspect():
@@ -84,11 +133,101 @@ def coverage():
     print(summary.drop(columns="flag").sum().to_string())
 
 
+def time_to_ms(text):
+    """Convert a lap time such as '1:26.572' to milliseconds (86572)."""
+    if pd.isna(text):
+        return pd.NA
+    minutes, seconds = text.split(":")
+    return round((int(minutes) * 60 + float(seconds)) * 1000)
+
+
+def drop_unknown(df, table, column, valid_ids):
+    """Keep only rows whose id exists in the lookup table; log how many were dropped."""
+    known = df[column].isin(valid_ids)
+    print(f"  {table:<11} unknown {column:<15} dropped {(~known).sum():>7}")
+    return df[known]
+
+
+def clean():
+    """Return a dict {table name: clean DataFrame}, ready to be loaded."""
+    tables = {}
+    for name, columns in COLUMNS.items():
+        tables[name] = read_table(name)[list(columns)].rename(columns=columns)
+
+    # Text dates become real dates.
+    tables["drivers"]["dob"] = pd.to_datetime(tables["drivers"]["dob"]).dt.date
+    tables["races"]["date"] = pd.to_datetime(tables["races"]["date"]).dt.date
+
+    # Every status must have a category in sql/status_category.csv.
+    categories = pd.read_csv(SQL_DIR / "status_category.csv")
+    status = tables["status"].merge(categories, on="status", how="left")
+    missing = status.loc[status["category"].isna(), "status"].tolist()
+    if missing:
+        raise ValueError(f"Statuses without a category in sql/status_category.csv: {missing}")
+    tables["status"] = status
+
+    # Qualifying times: text '1:26.572' -> integer milliseconds.
+    # Int64 (capital I) is an integer column that can hold missing values.
+    for col in ["q1_ms", "q2_ms", "q3_ms"]:
+        tables["qualifying"][col] = tables["qualifying"][col].map(time_to_ms).astype("Int64")
+    # These columns have gaps somewhere in the CSV, so pandas read them as floats (1.0).
+    tables["results"]["grid"] = tables["results"]["grid"].astype("Int64")
+    tables["results"]["milliseconds"] = tables["results"]["milliseconds"].astype("Int64")
+    tables["pit_stops"]["milliseconds"] = tables["pit_stops"]["milliseconds"].astype("Int64")
+
+    # Races: only the chosen seasons. Lookup tables are kept whole.
+    all_races = tables["races"]
+    season = all_races["year"].between(SEASON_FROM, SEASON_TO)
+    tables["races"] = all_races[season]
+    print(f"\nRaces in {SEASON_FROM}-{SEASON_TO}: {season.sum()} of {len(all_races)}")
+
+    # Fact tables: drop rows with unknown ids, then keep only the chosen seasons.
+    print("Foreign key checks:")
+    for name in FACTS:
+        df = tables[name]
+        df = drop_unknown(df, name, "race_id", all_races["race_id"])
+        df = drop_unknown(df, name, "driver_id", tables["drivers"]["driver_id"])
+        if "constructor_id" in df.columns:
+            df = drop_unknown(df, name, "constructor_id", tables["constructors"]["constructor_id"])
+        if "status_id" in df.columns:
+            df = drop_unknown(df, name, "status_id", tables["status"]["status_id"])
+        tables[name] = df[df["race_id"].isin(tables["races"]["race_id"])]
+        print(f"  {name:<11} outside seasons, not loaded  {len(df) - len(tables[name]):>7}")
+
+    return tables
+
+
+def load(tables):
+    """Create the tables from sql/schema.sql and fill them with COPY, in one transaction."""
+    print("\nLoading into PostgreSQL:")
+    total_start = time.perf_counter()
+    connection = psycopg.connect(
+        host=os.environ["POSTGRES_HOST"],
+        dbname=os.environ["POSTGRES_DB"],
+        user=os.environ["POSTGRES_USER"],
+        password=os.environ["POSTGRES_PASSWORD"],
+    )
+    # 'with connection' = one transaction: COMMIT at the end if everything worked,
+    # ROLLBACK if any error happened, so the database never stays half loaded.
+    with connection:
+        connection.execute((SQL_DIR / "schema.sql").read_text())
+        for name in LOOKUPS + FACTS:
+            df = tables[name]
+            start = time.perf_counter()
+            columns = ", ".join(df.columns)
+            with connection.cursor().copy(f"COPY {name} ({columns}) FROM STDIN WITH (FORMAT csv)") as copy:
+                copy.write(df.to_csv(index=False, header=False))
+            print(f"  {name:<12} {len(df):>7} rows  {time.perf_counter() - start:6.2f} s")
+    print(f"Committed. Total load time {time.perf_counter() - total_start:.2f} s")
+
+
 def main():
     download()
     extract()
     inspect()
     coverage()
+    tables = clean()
+    load(tables)
 
 
 if __name__ == "__main__":
