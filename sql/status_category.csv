@@ -1,0 +1,142 @@
+status,category
+Finished,finished
+Disqualified,other
+Accident,driver
+Collision,driver
+Engine,car
+Gearbox,car
+Transmission,car
+Clutch,car
+Hydraulics,car
+Electrical,car
++1 Lap,finished
++2 Laps,finished
++3 Laps,finished
++4 Laps,finished
++5 Laps,finished
++6 Laps,finished
++7 Laps,finished
++8 Laps,finished
++9 Laps,finished
+Spun off,driver
+Radiator,car
+Suspension,car
+Brakes,car
+Differential,car
+Overheating,car
+Mechanical,car
+Tyre,car
+Driver Seat,car
+Puncture,car
+Driveshaft,car
+Retired,other
+Fuel pressure,car
+Front wing,car
+Water pressure,car
+Refuelling,car
+Wheel,car
+Throttle,car
+Steering,car
+Technical,car
+Electronics,car
+Broken wing,car
+Heat shield fire,car
+Exhaust,car
+Oil leak,car
++11 Laps,finished
+Wheel rim,car
+Water leak,car
+Fuel pump,car
+Track rod,car
++17 Laps,finished
+Oil pressure,car
++13 Laps,finished
+Withdrew,other
++12 Laps,finished
+Engine fire,car
++26 Laps,finished
+Tyre puncture,car
+Out of fuel,car
+Wheel nut,car
+Not classified,other
+Pneumatics,car
+Handling,car
+Rear wing,car
+Fire,car
+Wheel bearing,car
+Physical,other
+Fuel system,car
+Oil line,car
+Fuel rig,car
+Launch control,car
+Injured,other
+Fuel,car
+Power loss,car
+Vibrations,car
+107% Rule,other
+Safety,other
+Drivetrain,car
+Ignition,car
+Did not qualify,other
+Injury,other
+Chassis,car
+Battery,car
+Stalled,other
+Halfshaft,car
+Crankshaft,car
++10 Laps,finished
+Safety concerns,other
+Not restarted,other
+Alternator,car
+Underweight,other
+Safety belt,car
+Oil pump,car
+Fuel leak,car
+Excluded,other
+Did not prequalify,other
+Injection,car
+Distributor,car
+Driver unwell,other
+Turbo,car
+CV joint,car
+Water pump,car
+Fatal accident,driver
+Spark plugs,car
+Fuel pipe,car
+Eye injury,other
+Oil pipe,car
+Axle,car
+Water pipe,car
++14 Laps,finished
++15 Laps,finished
++25 Laps,finished
++18 Laps,finished
++22 Laps,finished
++16 Laps,finished
++24 Laps,finished
++29 Laps,finished
++23 Laps,finished
++21 Laps,finished
+Magneto,car
++44 Laps,finished
++30 Laps,finished
++19 Laps,finished
++46 Laps,finished
+Supercharger,car
++20 Laps,finished
++42 Laps,finished
+Engine misfire,car
+Collision damage,driver
+Power Unit,car
+ERS,car
++49 Laps,finished
++38 Laps,finished
+Brake duct,car
+Seat,car
+Damage,other
+Debris,other
+Illness,other
+Undertray,car
+Cooling system,car
+Vibration,car
+Safety switch,car

@@ -52,7 +52,7 @@ CREATE TABLE races (
 CREATE TABLE status (
     status_id INTEGER PRIMARY KEY,
     status    TEXT NOT NULL,
-    category  TEXT CHECK (category IN ('finished', 'car', 'driver', 'other'))
+    category  TEXT NOT NULL CHECK (category IN ('finished', 'car', 'driver', 'other'))
 );
 
 -- Fact tables
