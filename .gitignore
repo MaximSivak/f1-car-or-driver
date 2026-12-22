@@ -1,0 +1,16 @@
+# Secrets and local settings
+.env
+
+# Downloaded data (never committed)
+data/
+
+# Python virtual environments and cache
+venv/
+.venv/
+__pycache__/
+
+# Editor settings
+.vscode/
+
+# Private project brief (kept locally only)
+F1_project_brief.md
