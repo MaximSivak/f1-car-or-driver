@@ -13,5 +13,17 @@ services:
       timeout: 5s
       retries: 10
 
+  loader:
+    build: ./loader
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    volumes:
+      - ./sql:/app/sql:ro
+      - ./data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
