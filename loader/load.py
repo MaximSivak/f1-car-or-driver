@@ -218,7 +218,35 @@ def load(tables):
             with connection.cursor().copy(f"COPY {name} ({columns}) FROM STDIN WITH (FORMAT csv)") as copy:
                 copy.write(df.to_csv(index=False, header=False))
             print(f"  {name:<12} {len(df):>7} rows  {time.perf_counter() - start:6.2f} s")
+
+        start = time.perf_counter()
+        connection.execute((SQL_DIR / "indexes.sql").read_text())
+        connection.execute((SQL_DIR / "views.sql").read_text())
+        connection.execute("ANALYZE")  # refresh table statistics for the query planner
+        print(f"  indexes, views, ANALYZE      {time.perf_counter() - start:6.2f} s")
+
+        log_skipped_pairs(connection)
     print(f"Committed. Total load time {time.perf_counter() - total_start:.2f} s")
+
+
+def log_skipped_pairs(connection):
+    """Print how many qualifying team-races were not turned into a teammate pair, and why."""
+    team_races, not_two = connection.execute("""
+        SELECT count(*), count(*) FILTER (WHERE drivers <> 2)
+        FROM (SELECT count(*) AS drivers FROM qualifying GROUP BY race_id, constructor_id) t
+    """).fetchone()
+    no_session, over_107, kept = connection.execute("""
+        SELECT count(*) FILTER (WHERE session IS NULL),
+               count(*) FILTER (WHERE session IS NOT NULL AND NOT within_107),
+               count(*) FILTER (WHERE session IS NOT NULL AND within_107)
+        FROM teammate_pairs_checked
+    """).fetchone()
+    print("\nQualifying team-races:")
+    print(f"  total                       {team_races:>6}")
+    print(f"  skipped, not 2 drivers      {not_two:>6}")
+    print(f"  skipped, no common session  {no_session:>6}")
+    print(f"  skipped, over 107%          {over_107:>6}")
+    print(f"  kept in teammate_pairs      {kept:>6}")
 
 
 def main():

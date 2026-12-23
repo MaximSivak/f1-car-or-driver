@@ -1,16 +1,17 @@
 -- Database schema for the F1 "Car or Driver?" project.
 -- Safe to run again: existing tables are dropped first.
+-- CASCADE also drops the views and indexes that depend on a table.
 
 -- Fact tables first, because they reference the lookup tables.
-DROP TABLE IF EXISTS pit_stops;
-DROP TABLE IF EXISTS lap_times;
-DROP TABLE IF EXISTS qualifying;
-DROP TABLE IF EXISTS results;
-DROP TABLE IF EXISTS races;
-DROP TABLE IF EXISTS status;
-DROP TABLE IF EXISTS circuits;
-DROP TABLE IF EXISTS constructors;
-DROP TABLE IF EXISTS drivers;
+DROP TABLE IF EXISTS pit_stops CASCADE;
+DROP TABLE IF EXISTS lap_times CASCADE;
+DROP TABLE IF EXISTS qualifying CASCADE;
+DROP TABLE IF EXISTS results CASCADE;
+DROP TABLE IF EXISTS races CASCADE;
+DROP TABLE IF EXISTS status CASCADE;
+DROP TABLE IF EXISTS circuits CASCADE;
+DROP TABLE IF EXISTS constructors CASCADE;
+DROP TABLE IF EXISTS drivers CASCADE;
 
 -- Lookup tables
 
