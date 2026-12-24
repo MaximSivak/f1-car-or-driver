@@ -1,6 +1,6 @@
-# F1: Car or Driver?
+# F1: How much does the starting position decide a race?
 
-How fast is each Formula 1 driver once the car is taken out of the equation? This project ranks drivers' pure pace for the 1994–2024 seasons by comparing them with their teammates, who drive the same car.
+How much does the starting position decide a Formula 1 race? Using every race of the 1994–2024 seasons, this project measures how often drivers win or reach the podium from each grid position, on which circuits the start matters most, and which races were won from far down the grid. As an extra, it compares teammates, who drive the same car, and builds an approximate driver rating.
 
 **Author:** Maxim Sivak (Luiss, Computational Infrastructures for Data Science)
 

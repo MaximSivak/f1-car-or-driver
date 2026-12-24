@@ -1,4 +1,4 @@
--- Database schema for the F1 "Car or Driver?" project.
+-- Database schema for the F1 project "How much does the starting position decide a Formula 1 race?".
 -- Safe to run again: existing tables are dropped first.
 -- CASCADE also drops the views and indexes that depend on a table.
 

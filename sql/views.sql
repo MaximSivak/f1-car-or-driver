@@ -127,3 +127,97 @@ SELECT
     END AS winner_id
 FROM pairs p
 JOIN races r ON r.race_id = p.race_id;
+
+
+-- ===================================================================
+-- Main question: how much does the starting position decide a race?
+-- ===================================================================
+
+-- One row per driver per race: where they started, where they finished.
+-- grid = 0 means a start from the pit lane.
+CREATE OR REPLACE VIEW start_finish AS
+SELECT
+    ra.year,
+    r.race_id,
+    ra.circuit_id,
+    r.driver_id,
+    r.constructor_id,
+    r.grid,
+    r.position_order,
+    s.category,
+    (r.position_order = 1) AS won,
+    (r.position_order <= 3) AS podium
+FROM results r
+JOIN races ra ON ra.race_id = r.race_id
+JOIN status s ON s.status_id = r.status_id;
+
+
+-- Chances by starting position. Pit-lane starts (grid = 0) are left out.
+CREATE OR REPLACE VIEW grid_chances AS
+SELECT
+    grid,
+    count(*) AS starts,
+    count(*) FILTER (WHERE won) AS wins,
+    count(*) FILTER (WHERE podium) AS podiums,
+    round(100.0 * count(*) FILTER (WHERE won) / count(*), 1) AS win_pct,
+    round(100.0 * count(*) FILTER (WHERE podium) / count(*), 1) AS podium_pct
+FROM start_finish
+WHERE grid > 0
+GROUP BY grid;
+
+
+-- Per season: how often the race was won from pole and from the top 3.
+-- Only winners are read, and every race has exactly one winner.
+CREATE OR REPLACE VIEW season_start_effect AS
+SELECT
+    year,
+    count(*) AS races,
+    count(*) FILTER (WHERE grid = 1) AS pole_wins,
+    round(100.0 * count(*) FILTER (WHERE grid = 1) / count(*), 1) AS pole_win_pct,
+    round(100.0 * count(*) FILTER (WHERE grid BETWEEN 1 AND 3) / count(*), 1) AS top3_win_pct
+FROM start_finish
+WHERE won
+GROUP BY year;
+
+
+-- Per circuit: how much the start decides the result there.
+CREATE OR REPLACE VIEW circuit_start_effect AS
+WITH winners AS (
+    SELECT
+        circuit_id,
+        count(*) AS races,
+        count(*) FILTER (WHERE grid = 1) AS pole_wins,
+        count(*) FILTER (WHERE grid BETWEEN 1 AND 3) AS top3_wins,
+        max(grid) AS worst_winning_grid
+    FROM start_finish
+    WHERE won
+    GROUP BY circuit_id
+),
+moves AS (
+    -- Finishers only: rank them by grid and by finish inside each race.
+    -- Without the retired drivers, a car moving up only because others
+    -- dropped out does not count as overtaking.
+    SELECT
+        circuit_id,
+        abs(rank() OVER (PARTITION BY race_id ORDER BY grid)
+          - rank() OVER (PARTITION BY race_id ORDER BY position_order)) AS places_changed
+    FROM start_finish
+    WHERE category = 'finished'
+      AND grid > 0
+),
+avg_moves AS (
+    SELECT circuit_id, avg(places_changed) AS avg_places_changed
+    FROM moves
+    GROUP BY circuit_id
+)
+SELECT
+    w.circuit_id,
+    w.races,
+    w.pole_wins,
+    w.top3_wins,
+    w.worst_winning_grid,
+    round(100.0 * w.pole_wins / w.races, 1) AS pole_win_pct,
+    round(100.0 * w.top3_wins / w.races, 1) AS top3_win_pct,
+    round(m.avg_places_changed, 2) AS avg_places_changed
+FROM winners w
+JOIN avg_moves m ON m.circuit_id = w.circuit_id;

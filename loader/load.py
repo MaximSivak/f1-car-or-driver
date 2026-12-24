@@ -223,6 +223,7 @@ def load(tables):
         connection.execute("ANALYZE")  # refresh table statistics for the query planner
         print(f"  indexes, views, ANALYZE      {time.perf_counter() - start:6.2f} s")
 
+        log_start_effect(connection)
         log_skipped_pairs(connection)
         rate_drivers(connection)
     print(f"Committed. Total load time {time.perf_counter() - total_start:.2f} s")
@@ -258,6 +259,30 @@ def rate_drivers(connection):
     print("\n  Top 10 (skill_pct: % vs the average ranked driver, negative = faster)")
     for rank, name, skill, duels in top:
         print(f"  {rank:>2}. {name:<22} {skill:+.3f}   duels {duels}")
+
+
+def log_start_effect(connection):
+    """Print the headline numbers of the main question, plus Monaco and Spa."""
+    races, pole_pct, top3_pct = connection.execute("""
+        SELECT count(*),
+               round(100.0 * count(*) FILTER (WHERE grid = 1) / count(*), 1),
+               round(100.0 * count(*) FILTER (WHERE grid BETWEEN 1 AND 3) / count(*), 1)
+        FROM start_finish
+        WHERE won
+    """).fetchone()
+    print("\nStart position effect:")
+    print(f"  races {races}, won from pole {pole_pct}%, won from the top 3 {top3_pct}%")
+
+    rows = connection.execute("""
+        SELECT c.name, e.races, e.pole_wins, e.top3_wins, e.avg_places_changed
+        FROM circuit_start_effect e
+        JOIN circuits c ON c.circuit_id = e.circuit_id
+        WHERE c.name IN ('Circuit de Monaco', 'Circuit de Spa-Francorchamps')
+        ORDER BY c.name
+    """).fetchall()
+    for name, n, pole, top3, moved in rows:
+        print(f"  {name:<29} races {n}, from pole {pole}, from top 3 {top3}, "
+              f"avg places changed {moved}")
 
 
 def log_skipped_pairs(connection):
