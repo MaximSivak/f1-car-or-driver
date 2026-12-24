@@ -13,8 +13,6 @@ import pandas as pd
 import psycopg
 import requests
 
-from rating import compute_rating
-
 DATA_URL = "https://github.com/TracingInsights/RaceData/releases/latest/download/data.zip"
 RAW_DIR = Path("data/raw")
 ZIP_PATH = RAW_DIR / "data.zip"
@@ -22,12 +20,11 @@ SQL_DIR = Path("sql")
 
 TABLES = [
     "drivers", "constructors", "circuits", "races", "results",
-    "qualifying", "lap_times", "pit_stops", "status",
+    "qualifying", "lap_times", "status",
 ]
 
 SEASON_FROM = int(os.getenv("SEASON_FROM", "1994"))
 SEASON_TO = int(os.getenv("SEASON_TO", "2024"))
-RATING_FROM = int(os.getenv("RATING_FROM", "2003"))  # 1996-2002 have little qualifying data
 
 # Columns we keep from each CSV and their names in the database.
 # Columns that are not listed here are dropped.
@@ -63,15 +60,11 @@ COLUMNS = {
         "raceId": "race_id", "driverId": "driver_id", "lap": "lap",
         "position": "position", "milliseconds": "milliseconds",
     },
-    "pit_stops": {
-        "raceId": "race_id", "driverId": "driver_id", "stop": "stop",
-        "lap": "lap", "milliseconds": "milliseconds",
-    },
 }
 
 # Lookup tables first, fact tables after them (facts reference lookups).
 LOOKUPS = ["drivers", "constructors", "circuits", "races", "status"]
-FACTS = ["results", "qualifying", "lap_times", "pit_stops"]
+FACTS = ["results", "qualifying", "lap_times"]
 
 
 def download():
@@ -122,7 +115,7 @@ def coverage():
 
     # Row counts of the fact tables per season.
     summary["qualifying"] = qualifying.groupby("year").size()
-    for name in ["results", "lap_times", "pit_stops"]:
+    for name in ["results", "lap_times"]:
         df = read_table(name).merge(races[["raceId", "year"]], on="raceId")
         summary[name] = df.groupby("year").size()
 
@@ -176,7 +169,6 @@ def clean():
     # These columns have gaps somewhere in the CSV, so pandas read them as floats (1.0).
     tables["results"]["grid"] = tables["results"]["grid"].astype("Int64")
     tables["results"]["milliseconds"] = tables["results"]["milliseconds"].astype("Int64")
-    tables["pit_stops"]["milliseconds"] = tables["pit_stops"]["milliseconds"].astype("Int64")
 
     # Races: only the chosen seasons. Lookup tables are kept whole.
     all_races = tables["races"]
@@ -224,8 +216,6 @@ def load(tables):
         print(f"  indexes, views, ANALYZE      {time.perf_counter() - start:6.2f} s")
 
         log_start_effect(connection)
-        log_skipped_pairs(connection)
-        rate_drivers(connection)
     print(f"Committed. Total load time {time.perf_counter() - total_start:.2f} s")
 
 
@@ -238,31 +228,9 @@ def copy_table(connection, name, df):
     print(f"  {name:<13} {len(df):>7} rows  {time.perf_counter() - start:6.2f} s")
 
 
-def rate_drivers(connection):
-    """Compute the driver rating from teammate_pairs and store it in driver_rating."""
-    print(f"\nDriver rating from {RATING_FROM}:")
-    start = time.perf_counter()
-    rows = connection.execute(
-        "SELECT year, driver_a, driver_b, gap_pct::float8 FROM teammate_pairs WHERE year >= %s",
-        (RATING_FROM,),
-    ).fetchall()
-    pairs = pd.DataFrame(rows, columns=["year", "driver_a", "driver_b", "gap_pct"])
-    rating = compute_rating(pairs)
-    print(f"  rating computed in {time.perf_counter() - start:.2f} s")
-    copy_table(connection, "driver_rating", rating)
-
-    top = connection.execute("""
-        SELECT r.rank, d.forename || ' ' || d.surname, r.skill_pct, r.duels
-        FROM driver_rating r JOIN drivers d ON d.driver_id = r.driver_id
-        WHERE r.rank <= 10 ORDER BY r.rank
-    """).fetchall()
-    print("\n  Top 10 (skill_pct: % vs the average ranked driver, negative = faster)")
-    for rank, name, skill, duels in top:
-        print(f"  {rank:>2}. {name:<22} {skill:+.3f}   duels {duels}")
-
-
 def log_start_effect(connection):
-    """Print the headline numbers of the main question, plus Monaco and Spa."""
+    """Print the headline numbers of the main question, Monaco and Spa,
+    the lap 1 leader, and Red Bull and Ferrari in 2023."""
     races, pole_pct, top3_pct = connection.execute("""
         SELECT count(*),
                round(100.0 * count(*) FILTER (WHERE grid = 1) / count(*), 1),
@@ -284,25 +252,20 @@ def log_start_effect(connection):
         print(f"  {name:<29} races {n}, from pole {pole}, from top 3 {top3}, "
               f"avg places changed {moved}")
 
+    races, leader_wins, leader_pct = connection.execute(
+        "SELECT races, leader_wins, leader_win_pct FROM first_lap_effect"
+    ).fetchone()
+    print(f"  leader after lap 1 won {leader_wins} of {races} races ({leader_pct}%)")
 
-def log_skipped_pairs(connection):
-    """Print how many qualifying team-races were not turned into a teammate pair, and why."""
-    team_races, not_two = connection.execute("""
-        SELECT count(*), count(*) FILTER (WHERE drivers <> 2)
-        FROM (SELECT count(*) AS drivers FROM qualifying GROUP BY race_id, constructor_id) t
-    """).fetchone()
-    no_session, over_107, kept = connection.execute("""
-        SELECT count(*) FILTER (WHERE session IS NULL),
-               count(*) FILTER (WHERE session IS NOT NULL AND NOT within_107),
-               count(*) FILTER (WHERE session IS NOT NULL AND within_107)
-        FROM teammate_pairs_checked
-    """).fetchone()
-    print("\nQualifying team-races:")
-    print(f"  total                       {team_races:>6}")
-    print(f"  skipped, not 2 drivers      {not_two:>6}")
-    print(f"  skipped, no common session  {no_session:>6}")
-    print(f"  skipped, over 107%          {over_107:>6}")
-    print(f"  kept in teammate_pairs      {kept:>6}")
+    rows = connection.execute("""
+        SELECT c.name, t.poles, t.wins, t.pole_wins
+        FROM season_team_effect t
+        JOIN constructors c ON c.constructor_id = t.constructor_id
+        WHERE t.year = 2023 AND c.name IN ('Red Bull', 'Ferrari')
+        ORDER BY t.wins DESC
+    """).fetchall()
+    for name, poles, wins, pole_wins in rows:
+        print(f"  2023 {name:<10} poles {poles}, wins {wins}, wins from pole {pole_wins}")
 
 
 def main():
