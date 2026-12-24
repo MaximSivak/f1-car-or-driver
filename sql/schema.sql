@@ -2,7 +2,8 @@
 -- Safe to run again: existing tables are dropped first.
 -- CASCADE also drops the views and indexes that depend on a table.
 
--- Fact tables first, because they reference the lookup tables.
+-- Tables that reference others first, then the lookup tables.
+DROP TABLE IF EXISTS driver_rating CASCADE;
 DROP TABLE IF EXISTS pit_stops CASCADE;
 DROP TABLE IF EXISTS lap_times CASCADE;
 DROP TABLE IF EXISTS qualifying CASCADE;
@@ -98,4 +99,13 @@ CREATE TABLE pit_stops (
     lap          INTEGER NOT NULL,
     milliseconds INTEGER,              -- stop duration, missing for a few stops
     PRIMARY KEY (race_id, driver_id, stop)
+);
+
+-- Result of loader/rating.py: driver pace relative to the average ranked driver.
+
+CREATE TABLE driver_rating (
+    driver_id INTEGER PRIMARY KEY REFERENCES drivers (driver_id),
+    skill_pct DOUBLE PRECISION NOT NULL,  -- % gap to the average ranked driver, negative = faster
+    duels     INTEGER NOT NULL,           -- qualifying duels used for this driver
+    rank      INTEGER                     -- NULL if too few duels to be ranked
 );

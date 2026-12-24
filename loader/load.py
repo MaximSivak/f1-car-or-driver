@@ -13,6 +13,8 @@ import pandas as pd
 import psycopg
 import requests
 
+from rating import compute_rating
+
 DATA_URL = "https://github.com/TracingInsights/RaceData/releases/latest/download/data.zip"
 RAW_DIR = Path("data/raw")
 ZIP_PATH = RAW_DIR / "data.zip"
@@ -25,6 +27,7 @@ TABLES = [
 
 SEASON_FROM = int(os.getenv("SEASON_FROM", "1994"))
 SEASON_TO = int(os.getenv("SEASON_TO", "2024"))
+RATING_FROM = int(os.getenv("RATING_FROM", "2003"))  # 1996-2002 have little qualifying data
 
 # Columns we keep from each CSV and their names in the database.
 # Columns that are not listed here are dropped.
@@ -212,12 +215,7 @@ def load(tables):
     with connection:
         connection.execute((SQL_DIR / "schema.sql").read_text())
         for name in LOOKUPS + FACTS:
-            df = tables[name]
-            start = time.perf_counter()
-            columns = ", ".join(df.columns)
-            with connection.cursor().copy(f"COPY {name} ({columns}) FROM STDIN WITH (FORMAT csv)") as copy:
-                copy.write(df.to_csv(index=False, header=False))
-            print(f"  {name:<12} {len(df):>7} rows  {time.perf_counter() - start:6.2f} s")
+            copy_table(connection, name, tables[name])
 
         start = time.perf_counter()
         connection.execute((SQL_DIR / "indexes.sql").read_text())
@@ -226,7 +224,40 @@ def load(tables):
         print(f"  indexes, views, ANALYZE      {time.perf_counter() - start:6.2f} s")
 
         log_skipped_pairs(connection)
+        rate_drivers(connection)
     print(f"Committed. Total load time {time.perf_counter() - total_start:.2f} s")
+
+
+def copy_table(connection, name, df):
+    """Send a DataFrame into an existing table with COPY and print the time it took."""
+    start = time.perf_counter()
+    columns = ", ".join(df.columns)
+    with connection.cursor().copy(f"COPY {name} ({columns}) FROM STDIN WITH (FORMAT csv)") as copy:
+        copy.write(df.to_csv(index=False, header=False))
+    print(f"  {name:<13} {len(df):>7} rows  {time.perf_counter() - start:6.2f} s")
+
+
+def rate_drivers(connection):
+    """Compute the driver rating from teammate_pairs and store it in driver_rating."""
+    print(f"\nDriver rating from {RATING_FROM}:")
+    start = time.perf_counter()
+    rows = connection.execute(
+        "SELECT year, driver_a, driver_b, gap_pct::float8 FROM teammate_pairs WHERE year >= %s",
+        (RATING_FROM,),
+    ).fetchall()
+    pairs = pd.DataFrame(rows, columns=["year", "driver_a", "driver_b", "gap_pct"])
+    rating = compute_rating(pairs)
+    print(f"  rating computed in {time.perf_counter() - start:.2f} s")
+    copy_table(connection, "driver_rating", rating)
+
+    top = connection.execute("""
+        SELECT r.rank, d.forename || ' ' || d.surname, r.skill_pct, r.duels
+        FROM driver_rating r JOIN drivers d ON d.driver_id = r.driver_id
+        WHERE r.rank <= 10 ORDER BY r.rank
+    """).fetchall()
+    print("\n  Top 10 (skill_pct: % vs the average ranked driver, negative = faster)")
+    for rank, name, skill, duels in top:
+        print(f"  {rank:>2}. {name:<22} {skill:+.3f}   duels {duels}")
 
 
 def log_skipped_pairs(connection):
