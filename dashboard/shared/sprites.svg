@@ -1,0 +1,15 @@
+<!-- SVG shapes shared by all blocks. Loaded once by app.py; blocks draw them with <use href="#id">. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<!-- Red glow around a lit starting light -->
+<radialGradient id="hg"><stop offset=".35" stop-color="#ff2a1f" stop-opacity=".55"/><stop offset="1" stop-color="#ff2a1f" stop-opacity="0"/></radialGradient>
+<!-- Car seen from above, used on the starting grid -->
+<symbol id="tv" viewBox="0 0 280 104" overflow="visible">
+<path class="ca" d="M62 22H68L78 48H72ZM62 82H68L78 56H72ZM196 22H202L216 48H210ZM196 82H202L216 56H210Z"/>
+<rect class="ty" x="36" y="1" width="50" height="25" rx="6"/><rect class="ty" x="36" y="78" width="50" height="25" rx="6"/><rect class="ty" x="180" y="3" width="46" height="21" rx="6"/><rect class="ty" x="180" y="80" width="46" height="21" rx="6"/>
+<path class="ca" d="M70 26L166 24L176 40V64L166 80L70 78Z"/>
+<path class="bd" d="M28 46L70 41C84 28 118 23 146 26C156 28 160 37 170 41L258 47Q264 52 258 57L170 63C160 67 156 76 146 78C118 81 84 76 70 63L28 58Z"/>
+<path class="hi" d="M172 48L258 50Q262 52 258 54L172 56ZM86 34C104 29 124 28 142 30L138 36C120 34 104 35 90 40ZM86 70C104 75 124 76 142 74L138 68C120 70 104 69 90 64Z"/>
+<path class="sh" d="M36 49L112 46V58L36 55Z"/><path class="bd" d="M6 20H28V84H6Z"/><path class="hi" d="M6 20H28V27H6ZM6 77H28V84H6Z"/><path class="ca" d="M16 27H19V77H16Z"/>
+<path class="bd" d="M240 10H252C258 28 270 40 274 46V58C270 64 258 76 252 94H240C246 76 250 60 250 52C250 44 246 28 240 10Z"/>
+<ellipse class="ca" cx="138" cy="52" rx="23" ry="11"/><circle class="hi" cx="135" cy="52" r="7.5"/><path d="M162 52H148Q138 40 124 44M148 52Q138 64 124 60" fill="none" stroke="#33333c" stroke-width="3.5"/></symbol>
+</defs></svg>

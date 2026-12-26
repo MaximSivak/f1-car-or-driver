@@ -1,0 +1,11 @@
+[theme]
+base = "dark"
+primaryColor = "#e10600"
+backgroundColor = "#131318"
+textColor = "#f6f5f3"
+
+[server]
+headless = true            # running in a container: do not try to open a browser
+
+[browser]
+gatherUsageStats = false   # do not send usage statistics to Streamlit

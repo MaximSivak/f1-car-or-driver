@@ -1,0 +1,19 @@
+/* The menu is fixed at the top; .nav-space keeps its 64px free so it does not cover the page. */
+.nav-space { height: 64px }
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: 64px; display: flex; align-items: center; gap: 24px; padding-inline: max(16px, 3vw);
+  background: #0b0b0f;
+  background-image: repeating-linear-gradient(115deg, transparent 0 150px, #ffffff0c 150px 176px, transparent 176px 188px, #ffffff0c 188px 200px);
+}
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 800; font-stretch: 125%; font-size: 17px; line-height: 1; white-space: nowrap }
+.logo svg { flex: none }
+nav .links { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none }
+nav .links a { flex: none; text-decoration: none; font-weight: 600; padding: 10px 12px }
+nav .links a:hover { color: #ff6a60 }
+nav button { flex: none; min-height: 44px; padding: 0 14px; background: #24242c; border: 0; border-radius: 6px; font-weight: 600 }
+/* With no links yet, the button still sits on the right. */
+nav .links:empty + button { margin-left: auto }
+
+@media (max-width: 900px) { nav .links { display: none } nav button { margin-left: auto } nav { gap: 12px } }
+@media (max-width: 600px) { .logo { font-size: 14px; gap: 8px } .logo svg { width: 44px } nav button { padding: 0 10px } nav button span { display: none } }

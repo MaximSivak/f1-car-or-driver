@@ -25,5 +25,20 @@ services:
       db:
         condition: service_healthy
 
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "127.0.0.1:8501:8501"   # open http://localhost:8501; not reachable from other computers
+    depends_on:
+      loader:
+        condition: service_completed_successfully
+    healthcheck:
+      # Streamlit answers "ok" on this address when it is ready. The slim image has no curl, so Python asks.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
 volumes:
   pgdata:

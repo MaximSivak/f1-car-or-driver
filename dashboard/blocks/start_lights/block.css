@@ -1,0 +1,37 @@
+/* Title screen: heading, five starting lights, starting grid with ten cars. */
+#top { background: #0b0b0f; overflow: hidden; min-height: min(calc(100svh - 64px), 1400px); display: flex; flex-direction: column }
+#top .in { flex: 1; align-content: center; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 64px) }
+#top h1 { font-size: clamp(42px, min(7vw, 14svh), 132px) }
+#top .txt { padding-block: clamp(48px, 7vh, 88px) 40px }
+
+/* Lights: dark until the class "on" is set by block.js */
+.gan { width: 100%; display: block; overflow: visible }
+.lamp { fill: #2a1214; transition: fill .08s }
+.lamp.on { fill: #ff1e14 }
+.halo { fill: url(#hg); opacity: 0; transition: opacity .1s }
+.halo.on { opacity: 1 }
+
+/* Grid: --g (0..1) makes the red glow grow with the number of lights on */
+.pg { position: relative; flex: none; height: 270px; background: #1d1d23; border-top: 5px solid #f6f5f3; overflow: hidden }
+.pg:before { content: ""; position: absolute; inset: 0; background: linear-gradient(#e1060066, #e1060010); opacity: var(--g, 0); transition: opacity .15s }
+.pg:after { content: ""; position: absolute; inset: auto 0 0; height: 22px; background: repeating-linear-gradient(90deg, var(--red) 0 60px, #f6f5f3 60px 120px) }
+.pg i { position: absolute; width: clamp(100px, 11vw, 158px); left: calc(var(--n) * 9.1% - 1%) }
+.pg i:nth-child(odd) { top: 26px }
+.pg i:nth-child(even) { top: 138px }
+.pg i:before { content: ""; position: absolute; right: -10px; top: -6px; bottom: -6px; width: 28px; border: 3px solid #f6f5f3; border-left: 0 }
+.pg i b { position: absolute; right: -34px; top: 50%; translate: 0 -50%; font: 400 20px/1 Anton, sans-serif; color: #c9c9d0 }
+.pg svg { display: block; width: 100%; position: relative }
+/* Lights out: the class "go" sends every car off to the right, the front cars first */
+.pg.go svg { transform: translateX(125vw); transition: transform calc(1.4s + var(--n) * .08s) cubic-bezier(.6, 0, .9, .6) calc((10 - var(--n)) * .05s) }
+
+@media (max-width: 900px) {
+  #top { min-height: 0 }
+  #top .in { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  .gan { order: -1; max-width: 520px; margin-inline: auto }
+  #top .txt { padding-top: 24px }
+  .pg { height: 210px }
+  .pg i { left: calc(var(--n) * 17.5% - 95%); width: clamp(84px, 18vw, 130px) }
+  .pg i:nth-child(odd) { top: 22px }
+  .pg i:nth-child(even) { top: 108px }
+  .pg i:nth-child(-n+5) { display: none }
+}
