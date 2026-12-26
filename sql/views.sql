@@ -115,3 +115,25 @@ JOIN start_finish sf
  AND sf.driver_id = l.driver_id
 WHERE l.lap = 1
   AND l.position = 1;
+
+
+-- Gap to the leader on every lap, in seconds.
+-- race_clock: each driver's total race time after each lap (running sum of lap times).
+-- The leader on a lap is the driver with the smallest total time; gap = mine - leader's.
+CREATE OR REPLACE VIEW lap_gap AS
+WITH race_clock AS (
+    SELECT race_id, driver_id, lap, position,
+           sum(milliseconds) OVER (PARTITION BY race_id, driver_id ORDER BY lap) AS elapsed_ms
+    FROM lap_times
+)
+SELECT race_id, driver_id, lap, position,
+       round((elapsed_ms - min(elapsed_ms) OVER (PARTITION BY race_id, lap)) / 1000.0, 1) AS gap_s
+FROM race_clock;
+
+
+-- Wins from 11th on the grid or further back, and whether a safety car came out in that race.
+CREATE OR REPLACE VIEW comeback_wins AS
+SELECT w.race_id, w.driver_id, w.grid,
+       EXISTS (SELECT 1 FROM safety_cars s WHERE s.race_id = w.race_id) AS had_safety_car
+FROM start_finish w
+WHERE w.won AND w.grid >= 11;

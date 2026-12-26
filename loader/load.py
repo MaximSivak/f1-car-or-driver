@@ -20,7 +20,7 @@ SQL_DIR = Path("sql")
 
 TABLES = [
     "drivers", "constructors", "circuits", "races", "results",
-    "qualifying", "lap_times", "status",
+    "qualifying", "lap_times", "status", "safety_cars",
 ]
 
 SEASON_FROM = int(os.getenv("SEASON_FROM", "1994"))
@@ -60,11 +60,16 @@ COLUMNS = {
         "raceId": "race_id", "driverId": "driver_id", "lap": "lap",
         "position": "position", "milliseconds": "milliseconds",
     },
+    # No raceId here: 'Race' is text like '2000 German Grand Prix' (year + race name).
+    "safety_cars": {
+        "Race": "race", "Deployed": "deployed", "Retreated": "retreated", "Cause": "cause",
+    },
 }
 
 # Lookup tables first, fact tables after them (facts reference lookups).
 LOOKUPS = ["drivers", "constructors", "circuits", "races", "status"]
 FACTS = ["results", "qualifying", "lap_times"]
+# safety_cars is loaded last; it is cleaned separately because it has no ids.
 
 
 def download():
@@ -189,7 +194,24 @@ def clean():
         tables[name] = df[df["race_id"].isin(tables["races"]["race_id"])]
         print(f"  {name:<11} outside seasons, not loaded  {len(df) - len(tables[name]):>7}")
 
+    tables["safety_cars"] = clean_safety_cars(tables["safety_cars"], all_races, tables["races"])
     return tables
+
+
+def clean_safety_cars(df, all_races, season_races):
+    """Find race_id from 'year name' and keep only the chosen seasons."""
+    race_ids = dict(zip(all_races["year"].astype(str) + " " + all_races["name"], all_races["race_id"]))
+    df["race_id"] = df["race"].map(race_ids).astype("Int64")
+    known = df["race_id"].notna()
+    print(f"  safety_cars unknown race name       dropped {(~known).sum():>7}")
+    df = df[known]
+
+    # Retreated is written as '11' or '39.0', and is empty if the race ended behind the safety car.
+    df["retreated"] = pd.to_numeric(df["retreated"].replace("", pd.NA)).astype("Int64")
+
+    in_season = df["race_id"].isin(season_races["race_id"])
+    print(f"  safety_cars outside seasons, not loaded  {(~in_season).sum():>7}")
+    return df.loc[in_season, ["race_id", "deployed", "retreated", "cause"]]
 
 
 def load(tables):
@@ -206,7 +228,7 @@ def load(tables):
     # ROLLBACK if any error happened, so the database never stays half loaded.
     with connection:
         connection.execute((SQL_DIR / "schema.sql").read_text())
-        for name in LOOKUPS + FACTS:
+        for name in LOOKUPS + FACTS + ["safety_cars"]:
             copy_table(connection, name, tables[name])
 
         start = time.perf_counter()
@@ -216,6 +238,7 @@ def load(tables):
         print(f"  indexes, views, ANALYZE      {time.perf_counter() - start:6.2f} s")
 
         log_start_effect(connection)
+        log_safety_cars(connection)
     print(f"Committed. Total load time {time.perf_counter() - total_start:.2f} s")
 
 
@@ -266,6 +289,21 @@ def log_start_effect(connection):
     """).fetchall()
     for name, poles, wins, pole_wins in rows:
         print(f"  2023 {name:<10} poles {poles}, wins {wins}, wins from pole {pole_wins}")
+
+
+def log_safety_cars(connection):
+    """Print how often the safety car came out, overall and in wins from 11th or lower."""
+    rows, sc_races, races = connection.execute("""
+        SELECT (SELECT count(*) FROM safety_cars),
+               (SELECT count(DISTINCT race_id) FROM safety_cars),
+               (SELECT count(*) FROM races)
+    """).fetchone()
+    comebacks, with_sc = connection.execute(
+        "SELECT count(*), count(*) FILTER (WHERE had_safety_car) FROM comeback_wins"
+    ).fetchone()
+    print("\nSafety car:")
+    print(f"  {rows} safety car periods in {sc_races} of {races} races ({100 * sc_races / races:.0f}%)")
+    print(f"  wins from 11th or lower: {comebacks}, with a safety car: {with_sc}")
 
 
 def main():

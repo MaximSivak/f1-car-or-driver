@@ -2,7 +2,8 @@
 -- Safe to run again: existing tables are dropped first.
 -- CASCADE also drops the views and indexes that depend on a table.
 
--- Fact tables first, because they reference the lookup tables.
+-- Tables that reference others first, then the lookup tables.
+DROP TABLE IF EXISTS safety_cars CASCADE;
 DROP TABLE IF EXISTS lap_times CASCADE;
 DROP TABLE IF EXISTS qualifying CASCADE;
 DROP TABLE IF EXISTS results CASCADE;
@@ -88,4 +89,14 @@ CREATE TABLE lap_times (
     position     INTEGER NOT NULL,
     milliseconds INTEGER NOT NULL,
     PRIMARY KEY (race_id, driver_id, lap)
+);
+
+-- Safety car periods. The source has no raceId; the loader matches the race by year and name.
+
+CREATE TABLE safety_cars (
+    race_id   INTEGER NOT NULL REFERENCES races (race_id),
+    deployed  INTEGER NOT NULL,   -- lap when it came out
+    retreated INTEGER,            -- lap when it went in, NULL if the race ended behind it
+    cause     TEXT,
+    PRIMARY KEY (race_id, deployed)
 );

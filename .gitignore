@@ -14,3 +14,7 @@ __pycache__/
 
 # Private project brief (kept locally only)
 F1_project_brief.md
+
+# Private design brief and mockups (kept locally only)
+design_brief/
+F1_design_brief.zip
