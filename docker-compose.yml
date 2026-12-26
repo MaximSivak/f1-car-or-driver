@@ -27,6 +27,11 @@ services:
 
   dashboard:
     build: ./dashboard
+    environment:                # values come from .env; nothing secret is written in the code
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "127.0.0.1:8501:8501"   # open http://localhost:8501; not reachable from other computers
     depends_on:

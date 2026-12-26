@@ -12,9 +12,10 @@ export default function ({ data, parentElement }) {
   // The paused state is the class "still" on <body>; every block reads it from there.
   const setPaused = (paused) => {
     body.classList.toggle("still", paused);
-    // CSS transitions (cars driving off) are paused and resumed one by one.
+    // CSS animations stop through the class "still". Everything else that is running right now
+    // (CSS transitions such as the cars driving off, bars growing in the table) is paused and resumed here.
     document.getAnimations().forEach((a) => {
-      if (a instanceof CSSTransition) paused ? a.pause() : a.play();
+      if (!(a instanceof CSSAnimation)) paused ? a.pause() : a.play();
     });
     button.innerHTML = (paused ? "Play" : "Pause") + "<span>&nbsp;motion</span>";
     button.setAttribute("aria-pressed", paused);

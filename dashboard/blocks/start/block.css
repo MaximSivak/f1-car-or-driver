@@ -1,0 +1,22 @@
+/* Starting grid table: one lane per grid place.
+   .f = white bar (podium %), .f.k = red bar on top of it (win %), .c = white car in the middle of the red bar. */
+.lanes { margin-top: clamp(20px, 2.4vw, 40px); border-top: 3px solid #f6f5f3 }
+.lane { display: grid; grid-template-columns: minmax(70px, 8vw) minmax(0, 1fr) minmax(112px, 9vw) minmax(112px, 9vw); height: clamp(48px, 6.8svh, 78px); align-items: center; border-bottom: 2px solid #f6f5f340; font: 400 clamp(24px, 2.3vw, 38px)/1 Anton, Impact, sans-serif }
+.lane.hd { height: 38px; white-space: nowrap; font: 600 15px/1 Archivo, sans-serif; color: var(--mut) }
+.lane i { display: inline-block; width: 13px; height: 13px; margin-right: 7px }
+.lane > b { font-weight: 400; padding-left: 18px }
+.lane > b.w1 { color: #ff4a3d }
+.lane.hd span:nth-child(n+3) { padding-left: 18px }
+.lane .r { position: relative; height: 62%; background: #ffffff0d }
+.lane .f { position: absolute; left: 0; top: 0; height: 100%; width: var(--x); background: #f6f5f3 }
+.lane .f.k { background: repeating-linear-gradient(100deg, var(--red) 0 26px, #b80500 26px 30px) }
+.lane .c { position: absolute; left: calc(var(--x) / 2); top: 50%; translate: -50% -50%; --bd: #f6f5f3; --sh: #b9b4b6; --ty: #101014; --hi: #101014 }
+.lane .c svg { display: block; width: clamp(84px, 9.4vw, 170px) }
+
+@media (max-width: 600px) {
+  .lane { grid-template-columns: 44px minmax(0, 1fr) 62px 62px; height: 52px; font-size: 20px }
+  .lane > b, .lane.hd span:nth-child(n+3) { padding-left: 8px }
+  .lane.hd { font-size: 13px }
+  .lane.hd i { width: 8px; height: 8px; margin-right: 4px }
+  .lane .c svg { width: 58px }
+}

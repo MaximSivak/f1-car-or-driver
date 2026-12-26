@@ -1,0 +1,13 @@
+/* Four cards in one low row: not a full screen. */
+#numbers { padding-block: 28px }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px }
+/* subgrid: heading, number and text line up across all four cards */
+.card { background: var(--pan); border-radius: 10px; padding: 20px 22px; display: grid; gap: 8px; grid-row: span 3; grid-template-rows: subgrid }
+.card.r { background: var(--red) }
+.card h3 { font-size: clamp(16px, 1.3vw, 22px) }
+.card .num { font-size: clamp(52px, 4.6vw, 88px) }
+.card p { color: var(--mut); font-weight: 600 }
+.card.r p { color: #fff }
+
+@media (max-width: 900px) { .cards { grid-template-columns: 1fr 1fr } }
+@media (max-width: 600px) { .card { padding: 16px } .card .num { font-size: 48px } }

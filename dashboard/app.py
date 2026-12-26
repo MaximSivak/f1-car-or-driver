@@ -8,10 +8,16 @@ from pathlib import Path
 
 import streamlit as st
 
+import data
+
 HERE = Path(__file__).parent
+
+# Season used for the examples on the page (Red Bull won 21 of 22 races that year).
+EXAMPLE_YEAR = 2023
 
 # Menu links: (label, id of the block's <section>). Add one line when a block is added.
 MENU_LINKS = [
+    ("Start", "start"),
 ]
 
 
@@ -45,6 +51,25 @@ def register_shared():
 
 st.set_page_config(page_title="Before Lights Out", layout="wide")
 
+# Read everything from the database first; if it is not reachable, show the title and a short message.
+try:
+    numbers = data.key_numbers()
+    grid = data.grid_table()
+    season = data.season(EXAMPLE_YEAR)
+    database_ok = True
+except data.DatabaseUnavailable:
+    database_ok = False
+
 register_shared()(key="shared")
-register("menu")(key="menu", data={"links": MENU_LINKS})
+# Links only to blocks that are on the page: without the database, only the title is there.
+register("menu")(key="menu", data={"links": MENU_LINKS if database_ok else []})
 register("start_lights")(key="start_lights")
+
+if database_ok:
+    register("numbers")(key="numbers", data=numbers)
+    register("start")(key="start", data={"rows": grid, "season": season})
+else:
+    st.html(
+        '<div class="in notice"><b>The race data is not available right now.</b> '
+        "The database cannot be reached. Please try again in a minute.</div>"
+    )
