@@ -20,7 +20,7 @@
 .pg i:nth-child(even) { top: 138px }
 .pg i:before { content: ""; position: absolute; right: -10px; top: -6px; bottom: -6px; width: 28px; border: 3px solid #f6f5f3; border-left: 0 }
 .pg i b { position: absolute; right: -34px; top: 50%; translate: 0 -50%; font: 400 20px/1 Anton, sans-serif; color: #c9c9d0 }
-.pg svg { display: block; width: 100%; position: relative }
+.pg svg { display: block; width: 100%; position: relative; z-index: 2 }   /* cars drive over the grid numbers */
 /* Lights out: the class "go" sends every car off to the right, the front cars first */
 .pg.go svg { transform: translateX(125vw); transition: transform calc(1.4s + var(--n) * .08s) cubic-bezier(.6, 0, .9, .6) calc((10 - var(--n)) * .05s) }
 
