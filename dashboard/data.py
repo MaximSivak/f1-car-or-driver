@@ -95,3 +95,30 @@ def circuits(names):
         JOIN circuits c USING (circuit_id)
         WHERE c.name = ANY(%s)
     """, (list(names),))
+
+
+@st.cache_data(ttl=CACHE_SECONDS)
+def all_circuits(min_races):
+    """Every circuit with at least min_races races. top3_share is the exact share, used for sorting;
+    top3_pct is rounded from the same counts, for display."""
+    return query("""
+        SELECT c.name,
+               e.races::int,
+               e.top3_wins::int,
+               (1.0 * e.top3_wins / e.races)::float AS top3_share,
+               round(100.0 * e.top3_wins / e.races)::int AS top3_pct
+        FROM circuit_start_effect e
+        JOIN circuits c USING (circuit_id)
+        WHERE e.races >= %s
+    """, (min_races,))
+
+
+@st.cache_data(ttl=CACHE_SECONDS)
+def teams(year, names):
+    """Times each team started first and won in one season. names must be a tuple (cache key)."""
+    return query("""
+        SELECT k.name, t.poles::int, t.wins::int
+        FROM season_team_effect t
+        JOIN constructors k USING (constructor_id)
+        WHERE t.year = %s AND k.name = ANY(%s)
+    """, (year, list(names)))

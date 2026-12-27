@@ -21,10 +21,17 @@ EXAMPLE_YEAR = 2023
 MENU_LINKS = [
     ("Start", "start"),
     ("Track", "track"),
+    ("Team", "team"),
 ]
 
 # Tracks compared in the track block: key of the files in assets/ -> circuit name in the database.
 TRACKS = {"monaco": "Circuit de Monaco", "spa": "Circuit de Spa-Francorchamps"}
+
+# List of all tracks: only circuits with at least this many races, so one race does not move the % much.
+MIN_RACES = 12
+
+# Teams compared in the team block (constructors.name in the database), in this order.
+TEAMS = ("Red Bull", "Ferrari")
 
 
 def read(path):
@@ -68,6 +75,39 @@ def track_maps():
     return maps
 
 
+@st.cache_resource
+def track_outlines():
+    """Small circuit shapes from assets/, read from disk once per server: {circuit name: {label, path}}."""
+    return {row["circuit"]: row for row in json.loads(read("assets/track_outlines.json"))}
+
+
+def all_track_rows():
+    """Circuits with MIN_RACES or more, highest exact % first; equal % by the name shown.
+    A circuit without a shape is shown by its name only, and one line goes to the log."""
+    outlines = track_outlines()
+    rows = []
+    for row in data.all_circuits(MIN_RACES):
+        outline = outlines.get(row["name"])
+        if outline is None:
+            print(f"No outline for circuit: {row['name']}", flush=True)
+        rows.append({
+            "label": outline["label"] if outline else row["name"],
+            "path": outline["path"] if outline else None,
+            "races": row["races"],
+            "top3_wins": row["top3_wins"],
+            "top3_share": row["top3_share"],
+            "top3_pct": row["top3_pct"],
+            "highlight": row["name"] in TRACKS.values(),   # the two tracks with large maps
+        })
+    return sorted(rows, key=lambda r: (-r["top3_share"], r["label"]))
+
+
+def team_rows():
+    """The teams of TEAMS in that order, with poles and wins in EXAMPLE_YEAR."""
+    by_name = {row["name"]: row for row in data.teams(EXAMPLE_YEAR, TEAMS)}
+    return [by_name[name] for name in TEAMS]
+
+
 def track_rows():
     """One row per track, in the order of TRACKS: numbers from the database plus the map."""
     by_name = {row["name"]: row for row in data.circuits(tuple(TRACKS.values()))}
@@ -83,6 +123,8 @@ try:
     grid = data.grid_table()
     season = data.season(EXAMPLE_YEAR)
     tracks = track_rows()
+    all_tracks = all_track_rows()
+    teams = team_rows()
     database_ok = True
 except data.DatabaseUnavailable:
     database_ok = False
@@ -96,6 +138,9 @@ if database_ok:
     register("numbers")(key="numbers", data=numbers)
     register("start")(key="start", data={"rows": grid, "season": season})
     register("track")(key="track", data={"tracks": tracks})
+    # all_tracks also carries the map source line for the track block above it.
+    register("all_tracks")(key="all_tracks", data={"tracks": all_tracks, "min_races": MIN_RACES})
+    register("team")(key="team", data={"teams": teams, "season": season})
 else:
     st.html(
         '<div class="in notice"><b>The race data is not available right now.</b> '

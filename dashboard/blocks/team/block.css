@@ -1,0 +1,19 @@
+/* Two team cards. Each row: label, one square per race of the season (white = yes), the number. */
+.tm { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 44px }
+.tc { border-radius: 10px; padding: clamp(18px, 2.4vw, 30px); overflow: hidden; position: relative }
+.tc.rb { background: #1d3a86 }
+.tc.fe { background: #9c0500 }
+.tc header { display: flex; gap: 14px; align-items: center; margin-bottom: 22px }
+.tc h3 { font-size: 24px }
+.tc .bg { width: 44px; height: 44px; flex: none }
+.tc .row { display: grid; grid-template-columns: 110px minmax(0, 1fr) clamp(62px, 6vw, 96px); gap: 14px; align-items: center; font-weight: 600; margin-top: 10px }
+.tc .row .num { font-size: clamp(46px, 5vw, 84px); text-align: right }
+.tc .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px }
+.tc .seg i { height: clamp(26px, 4vw, 64px); background: #ffffff2e }
+.tc .seg i.y { background: #fff }
+
+@media (max-width: 900px) { .tm { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 600px) {
+  .tc .row { grid-template-columns: 92px minmax(0, 1fr) 44px; gap: 8px }
+  .tc .seg { gap: 2px }
+}

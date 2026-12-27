@@ -23,6 +23,7 @@ h3 { font-size: 19px; line-height: 1.25; font-weight: 800; font-stretch: 125%; c
 .in { width: min(2200px, 100%); margin-inline: auto; padding-inline: max(16px, 3vw); position: relative; z-index: 3 }
 .lead { font-size: 19px; max-width: min(100%, 104ch); margin-top: 16px; color: #dddce0 }
 .num { font: 400 60px/1 Anton, Impact, sans-serif }
+.tag { color: var(--mut); font-size: 15px; margin-top: 14px }   /* small grey line: sources, notes */
 
 /* Section spacing: .pad = space above and below, .full = at least one screen high */
 .pad { padding-block: clamp(64px, 8vw, 112px) }

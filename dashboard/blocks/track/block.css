@@ -30,8 +30,6 @@
 .map .sb { stroke: #fff; stroke-width: 9 }
 .map text { fill: #fff; font: 700 68px Archivo, sans-serif; paint-order: stroke; stroke: #101014; stroke-width: 16px; stroke-linejoin: round }
 
-.tag { color: var(--mut); font-size: 15px; padding-block: 14px 28px }
-
 @media (max-width: 900px) {
   .duo { grid-template-columns: minmax(0, 1fr); height: auto }
   .tk { height: 560px }
