@@ -4,6 +4,8 @@ Each block lives in blocks/<name>/ with block.html, block.css and block.js.
 Shared styles and SVG shapes live in shared/ and are loaded once, before the blocks.
 """
 
+import base64
+import json
 from pathlib import Path
 
 import streamlit as st
@@ -18,7 +20,11 @@ EXAMPLE_YEAR = 2023
 # Menu links: (label, id of the block's <section>). Add one line when a block is added.
 MENU_LINKS = [
     ("Start", "start"),
+    ("Track", "track"),
 ]
+
+# Tracks compared in the track block: key of the files in assets/ -> circuit name in the database.
+TRACKS = {"monaco": "Circuit de Monaco", "spa": "Circuit de Spa-Francorchamps"}
 
 
 def read(path):
@@ -49,6 +55,26 @@ def register_shared():
     )
 
 
+@st.cache_resource
+def track_maps():
+    """Map images and circuit lines from assets/, read from disk once per server."""
+    maps = {}
+    for key in TRACKS:
+        image = base64.b64encode((HERE / f"assets/map_{key}.webp").read_bytes()).decode()
+        maps[key] = {
+            "image": f"data:image/webp;base64,{image}",
+            "line": json.loads(read(f"assets/line_{key}.json")),
+        }
+    return maps
+
+
+def track_rows():
+    """One row per track, in the order of TRACKS: numbers from the database plus the map."""
+    by_name = {row["name"]: row for row in data.circuits(tuple(TRACKS.values()))}
+    maps = track_maps()
+    return [{"key": key, **by_name[name], **maps[key]} for key, name in TRACKS.items()]
+
+
 st.set_page_config(page_title="Before Lights Out", layout="wide")
 
 # Read everything from the database first; if it is not reachable, show the title and a short message.
@@ -56,6 +82,7 @@ try:
     numbers = data.key_numbers()
     grid = data.grid_table()
     season = data.season(EXAMPLE_YEAR)
+    tracks = track_rows()
     database_ok = True
 except data.DatabaseUnavailable:
     database_ok = False
@@ -68,6 +95,7 @@ register("start_lights")(key="start_lights")
 if database_ok:
     register("numbers")(key="numbers", data=numbers)
     register("start")(key="start", data={"rows": grid, "season": season})
+    register("track")(key="track", data={"tracks": tracks})
 else:
     st.html(
         '<div class="in notice"><b>The race data is not available right now.</b> '

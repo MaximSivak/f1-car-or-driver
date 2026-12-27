@@ -79,3 +79,19 @@ def season(year):
         "SELECT year, races::int, pole_wins::int FROM season_start_effect WHERE year = %s",
         (year,),
     )[0]
+
+
+@st.cache_data(ttl=CACHE_SECONDS)
+def circuits(names):
+    """Start effect per circuit, for the circuits with these names (as in circuits.name).
+    names must be a tuple, so the cache can use it as a key."""
+    return query("""
+        SELECT c.name,
+               e.races::int,
+               e.top3_wins::int,
+               round(e.top3_win_pct)::int AS top3_pct,
+               e.avg_places_changed::float AS places_changed
+        FROM circuit_start_effect e
+        JOIN circuits c USING (circuit_id)
+        WHERE c.name = ANY(%s)
+    """, (list(names),))
