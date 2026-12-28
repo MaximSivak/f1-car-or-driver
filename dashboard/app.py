@@ -25,7 +25,7 @@ MENU_LINKS = [
 ]
 
 # Tracks compared in the track block: key of the files in assets/ -> circuit name in the database.
-TRACKS = {"monaco": "Circuit de Monaco", "spa": "Circuit de Spa-Francorchamps"}
+TRACKS = {"monaco": "Circuit de Monaco", "monza": "Autodromo Nazionale di Monza"}
 
 # List of all tracks: only circuits with at least this many races, so one race does not move the % much.
 MIN_RACES = 12

@@ -1,9 +1,9 @@
-/* Monaco against Spa. Header bar and both halves fill one screen together. */
+/* Monaco against Monza. Header bar and both halves fill one screen together. */
 .trh { background: var(--red); padding-block: 22px 18px; margin-bottom: -1px; position: relative; z-index: 1 }
 .trh h2 { font-size: clamp(34px, 4vw, 64px) }
 .duo { display: grid; grid-template-columns: 1fr 1fr; height: max(540px, min(45.5vw, calc(100svh - 64px - 40px - max(34px, min(4vw, 64px))))) }
 
-/* One track: text on the left (47%), map on the right (53%). Monaco red, Spa black. */
+/* One track: text on the left (47%), map on the right (53%). Monaco red, Monza black. */
 .tk { display: grid; grid-template-columns: 47fr 53fr; overflow: hidden }
 .tk.m { background: var(--red) }
 .tk.s { background: var(--pan) }
@@ -21,7 +21,6 @@
 
 /* Map: background image, white outline, red circuit, yellow place to pass, 500 m scale bar. */
 .tk .mw.mw { padding: 0; overflow: hidden; display: block; background: #22222a }
-.tk.s .mw { background: #18382b }
 .map { display: block; width: 100%; height: 100%; min-height: 0; overflow: visible }
 .map path { fill: none; stroke-linejoin: round }
 .map .o { stroke: #fff; stroke-width: 38 }

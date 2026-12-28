@@ -1,5 +1,5 @@
 /* All tracks with enough races: shape, % of races won from the top three, wins of races.
-   .k = the two tracks with large maps above (Monaco and Spa), in red. */
+   .k = the two tracks with large maps above (Monaco and Monza), in red. */
 .all { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-top: 16px }
 .all div { background: var(--pan); border-radius: 8px; padding: 12px; font-weight: 600; line-height: 1.25 }
 .all div.k { background: var(--red) }

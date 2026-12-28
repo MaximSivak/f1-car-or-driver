@@ -252,7 +252,7 @@ def copy_table(connection, name, df):
 
 
 def log_start_effect(connection):
-    """Print the headline numbers of the main question, Monaco and Spa,
+    """Print the headline numbers of the main question, Monaco and Monza,
     the lap 1 leader, and Red Bull and Ferrari in 2023."""
     races, pole_pct, top3_pct = connection.execute("""
         SELECT count(*),
@@ -268,7 +268,7 @@ def log_start_effect(connection):
         SELECT c.name, e.races, e.pole_wins, e.top3_wins, e.avg_places_changed
         FROM circuit_start_effect e
         JOIN circuits c ON c.circuit_id = e.circuit_id
-        WHERE c.name IN ('Circuit de Monaco', 'Circuit de Spa-Francorchamps')
+        WHERE c.name IN ('Circuit de Monaco', 'Autodromo Nazionale di Monza')
         ORDER BY c.name
     """).fetchall()
     for name, n, pole, top3, moved in rows:

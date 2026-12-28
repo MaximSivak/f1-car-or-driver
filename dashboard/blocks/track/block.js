@@ -1,4 +1,4 @@
-// Monaco against Spa. Numbers come from the database through data (see data.circuits):
+// Monaco against Monza. Numbers come from the database through data (see data.circuits):
 //   data.tracks [{key, races, top3_wins, top3_pct, places_changed, image, line}, ...]
 // image (map background) and line (circuit as [x, y] points in metres) are read from assets/ by app.py.
 // Only words, lap length and the place to pass are written here. No animation in this block.
@@ -9,25 +9,32 @@ const VIEW = "760 90 1480 2320";
 
 const FLAGS = {
   monaco: '<path d="M0 0h38v19H0z" fill="#ce1126"/><path d="M0 19h38v19H0z" fill="#fff"/>',
-  spa: '<path d="M0 0h13v38H0z" fill="#1a1a1a"/><path d="M13 0h12v38H13z" fill="#fdda24"/><path d="M25 0h13v38H25z" fill="#ef3340"/>',
+  monza: '<path d="M0 0h13v38H0z" fill="#009246"/><path d="M13 0h12v38H13z" fill="#fff"/><path d="M25 0h13v38H25z" fill="#ce2b37"/>',
 };
 
-// pass: first and last point of the line drawn in yellow.
+// pass: first and last point of the line drawn in yellow. If first > last, the yellow part runs
+//       through the end of the line back to its start (the start/finish straight of Monza).
 // label: [point, first line, second line, shift x, shift y] in metres from that point.
+// scale: shift x of the "500 m" bar in metres, so that it does not lie on the circuit.
 const TEXT = {
   monaco: {
     name: "Monaco", style: "m", lap: "3.3 km",
     about: "Narrow city streets. Passing is hard.",
-    pass: [43, 54], label: [49, "The one spot", "to try a pass", 30, 190],
+    pass: [43, 54], label: [49, "The one spot", "to try a pass", 30, 190], scale: 0,
   },
-  spa: {
-    name: "Spa", style: "s", lap: "7.0 km",
-    about: "Long straights. In 2023 Verstappen started sixth here and still won.",
-    pass: [23, 30], label: [27, "Long straight,", "easy to pass", -450, 215],
+  monza: {
+    name: "Monza", style: "s", lap: "5.8 km",
+    about: "Long straights. In 2020 Gasly started tenth here and won.",
+    pass: [118, 6], label: [0, "1.1 km straight,", "a place to pass", 130, -735], scale: 860,
   },
 };
 
 const path = (points) => "M" + points.map((p) => p.join(" ")).join("L");
+
+// Points from first to last. When the part crosses the end of the line, glue its two pieces:
+// from first to the end, then from the start to last.
+const part = (line, [first, last]) =>
+  first <= last ? line.slice(first, last + 1) : [...line.slice(first), ...line.slice(0, last + 1)];
 
 function map(track, text) {
   const line = track.line;
@@ -37,10 +44,10 @@ function map(track, text) {
   return `<svg class="map" viewBox="${VIEW}" role="img" aria-label="Map of ${text.name} with the circuit, one lap ${text.lap}">` +
     `<image href="${track.image}" width="3000" height="2500"/>` +
     `<path class="o" d="${lap}"/><path class="t" d="${lap}"/>` +
-    `<path class="ps" d="${path(line.slice(text.pass[0], text.pass[1] + 1))}"/>` +
+    `<path class="ps" d="${path(part(line, text.pass))}"/>` +
     `<text x="${x}" y="${y}">${first}<tspan x="${x}" dy="76">${second}</tspan></text>` +
     // Scale bar: 500 m
-    `<path class="sb" d="M790 2350V2390H1290V2350"/><text x="790" y="2315">500 m</text></svg>`;
+    `<g transform="translate(${text.scale} 0)"><path class="sb" d="M790 2350V2390H1290V2350"/><text x="790" y="2315">500 m</text></g></svg>`;
 }
 
 export default function ({ data, parentElement }) {
