@@ -1,10 +1,11 @@
-// All tracks with at least data.min_races races, already sorted by app.py (highest exact % first).
+// All tracks with at least data.min_races races since data.first_year, already sorted by app.py (highest exact % first).
 //   data.tracks [{label, path, races, top3_wins, top3_pct, highlight}, ...] (see data.all_circuits)
 // path is the small shape from assets/track_outlines.json; null if there is none, then only the name is shown.
 // Safe to run again: the list is replaced, not added.
 export default function ({ data, parentElement }) {
-  parentElement.querySelector(".lead").textContent =
-    `How often the winner started in the top three. All ${data.tracks.length} tracks with at least ${data.min_races} races, from most to least.`;
+  // Which tracks are in the list: the first words of the small note under it.
+  parentElement.querySelector(".rule").textContent =
+    `Tracks with at least ${data.min_races} races since ${data.first_year}.`;
   parentElement.querySelector(".all").innerHTML = data.tracks.map((t) =>
     `<div class="${t.highlight ? "k" : ""}">` +
     (t.path ? `<svg viewBox="0 0 160 96" aria-hidden="true"><path d="${t.path}"/></svg>` : "") +

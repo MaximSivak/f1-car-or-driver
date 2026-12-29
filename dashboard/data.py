@@ -89,8 +89,7 @@ def circuits(names):
         SELECT c.name,
                e.races::int,
                e.top3_wins::int,
-               round(e.top3_win_pct)::int AS top3_pct,
-               e.avg_places_changed::float AS places_changed
+               round(e.top3_win_pct)::int AS top3_pct
         FROM circuit_start_effect e
         JOIN circuits c USING (circuit_id)
         WHERE c.name = ANY(%s)

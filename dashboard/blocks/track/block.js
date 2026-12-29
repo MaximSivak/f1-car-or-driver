@@ -1,5 +1,5 @@
 // Monaco against Monza. Numbers come from the database through data (see data.circuits):
-//   data.tracks [{key, races, top3_wins, top3_pct, places_changed, image, line}, ...]
+//   data.tracks [{key, races, top3_wins, top3_pct, image, line}, ...]
 // image (map background) and line (circuit as [x, y] points in metres) are read from assets/ by app.py.
 // Only words, lap length and the place to pass are written here. No animation in this block.
 // Safe to run again: the halves are replaced, not added.
@@ -59,8 +59,7 @@ export default function ({ data, parentElement }) {
       `<p>of races won from the top three on the grid</p>` +
       `<p class="about">${text.about}</p>` +
       `<dl><div><dt>One lap</dt><dd>${text.lap}</dd></div>` +
-      `<div><dt>Won from the top three</dt><dd>${track.top3_wins} of ${track.races}</dd></div>` +
-      `<div><dt>Places gained or lost</dt><dd>${track.places_changed.toFixed(2)}</dd></div></dl>` +
+      `<div><dt>Won from the top three</dt><dd>${track.top3_wins} of ${track.races}</dd></div></dl>` +
       `</div><div class="mw">${map(track, text)}</div></div>`;
   }).join("");
 }

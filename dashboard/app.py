@@ -139,7 +139,9 @@ if database_ok:
     register("start")(key="start", data={"rows": grid, "season": season})
     register("track")(key="track", data={"tracks": tracks})
     # all_tracks also carries the map source line for the track block above it.
-    register("all_tracks")(key="all_tracks", data={"tracks": all_tracks, "min_races": MIN_RACES})
+    register("all_tracks")(key="all_tracks", data={
+        "tracks": all_tracks, "min_races": MIN_RACES, "first_year": numbers["first_year"],
+    })
     register("team")(key="team", data={"teams": teams, "season": season})
 else:
     st.html(
