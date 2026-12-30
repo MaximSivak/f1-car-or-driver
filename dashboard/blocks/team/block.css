@@ -1,0 +1,18 @@
+/* Two large team cards. Each: name, one short line, two bars.
+   A bar has one square per race of the season (white = yes) and the number on the right. */
+#team { padding-block: clamp(28px, 4svh, 60px) }
+.tm { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px }
+.tc { display: grid; grid-template-rows: auto 1fr auto auto; background: var(--tc); border-radius: 10px; padding: clamp(18px, 2.4vw, 34px); color: #fff }
+.tc h3 { font: 400 clamp(36px, 4vw, 72px)/1 Anton, Impact, sans-serif }
+.tc p { font-weight: 600; font-size: clamp(17px, 1.45vw, 24px); line-height: 1.35; margin: 10px 0 clamp(18px, 4svh, 44px); text-wrap: balance }
+.tc .row { display: grid; grid-template-columns: 110px minmax(0, 1fr) clamp(62px, 6vw, 96px); gap: 14px; align-items: center; font-weight: 600; margin-top: 10px }
+.tc .row .num { font-size: clamp(46px, 5vw, 84px); text-align: right }
+.tc .seg { display: grid; grid-template-columns: repeat(var(--k), 1fr); gap: 3px }
+.tc .seg i { height: clamp(26px, 8.6svh, 96px); background: #ffffff2e }
+.tc .seg i.y { background: #fff }
+
+@media (max-width: 900px) { .tm { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 600px) {
+  .tc .row { grid-template-columns: 86px minmax(0, 1fr) 44px; gap: 8px }
+  .tc .seg { gap: 2px }
+}

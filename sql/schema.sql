@@ -1,10 +1,9 @@
--- Database schema for the F1 "Car or Driver?" project.
+-- Database schema for the F1 project "How much does the starting position decide a Formula 1 race?".
 -- Safe to run again: existing tables are dropped first.
 -- CASCADE also drops the views and indexes that depend on a table.
 
 -- Tables that reference others first, then the lookup tables.
-DROP TABLE IF EXISTS driver_rating CASCADE;
-DROP TABLE IF EXISTS pit_stops CASCADE;
+DROP TABLE IF EXISTS safety_cars CASCADE;
 DROP TABLE IF EXISTS lap_times CASCADE;
 DROP TABLE IF EXISTS qualifying CASCADE;
 DROP TABLE IF EXISTS results CASCADE;
@@ -92,20 +91,12 @@ CREATE TABLE lap_times (
     PRIMARY KEY (race_id, driver_id, lap)
 );
 
-CREATE TABLE pit_stops (
-    race_id      INTEGER NOT NULL REFERENCES races (race_id),
-    driver_id    INTEGER NOT NULL REFERENCES drivers (driver_id),
-    stop         INTEGER NOT NULL,
-    lap          INTEGER NOT NULL,
-    milliseconds INTEGER,              -- stop duration, missing for a few stops
-    PRIMARY KEY (race_id, driver_id, stop)
-);
+-- Safety car periods. The source has no raceId; the loader matches the race by year and name.
 
--- Result of loader/rating.py: driver pace relative to the average ranked driver.
-
-CREATE TABLE driver_rating (
-    driver_id INTEGER PRIMARY KEY REFERENCES drivers (driver_id),
-    skill_pct DOUBLE PRECISION NOT NULL,  -- % gap to the average ranked driver, negative = faster
-    duels     INTEGER NOT NULL,           -- qualifying duels used for this driver
-    rank      INTEGER                     -- NULL if too few duels to be ranked
+CREATE TABLE safety_cars (
+    race_id   INTEGER NOT NULL REFERENCES races (race_id),
+    deployed  INTEGER NOT NULL,   -- lap when it came out
+    retreated INTEGER,            -- lap when it went in, NULL if the race ended behind it
+    cause     TEXT,
+    PRIMARY KEY (race_id, deployed)
 );
