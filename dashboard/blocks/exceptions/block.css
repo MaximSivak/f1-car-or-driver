@@ -1,0 +1,11 @@
+/* Night city screen: dark-blue sky, text at the top. Yellow is used only for the safety car. */
+.nt { position: relative; height: min(calc(100svh - 64px), 1100px); min-height: 560px; overflow: hidden; background: linear-gradient(#10151f, #1a2437 45%, #34466a 74%); color: #fff }
+.nt h2 { color: #fff }
+.nt .in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 5vw; align-items: start; padding-top: clamp(24px, 5svh, 64px) }
+.nt .huge { font: 400 clamp(72px, min(11vw, 21svh), 230px)/1 Anton, Impact, sans-serif; white-space: nowrap; margin-top: clamp(8px, 1.8svh, 20px) }
+.nt .lead { color: inherit; font-size: clamp(18px, 1.6vw, 28px); max-width: 26em; margin-top: 12px }
+/* Right side, in the middle of the text on the left */
+.nt .sf { align-self: center; color: #ffd23c; font: 400 clamp(26px, min(3.5vw, 6.8svh), 76px)/1.1 Anton, Impact, sans-serif }
+.nt .sf b { display: block; font-weight: 400; font-size: 1.75em; line-height: 1.1; white-space: nowrap }
+
+@media (max-width: 900px) { .nt .in { grid-template-columns: minmax(0, 1fr) } }

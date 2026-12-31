@@ -22,6 +22,7 @@ MENU_LINKS = [
     ("Start", "start"),
     ("Track", "track"),
     ("Team", "team"),
+    ("Exceptions", "exceptions"),
 ]
 
 # Tracks compared in the track block: key of the files in assets/ -> circuit name in the database.
@@ -125,6 +126,7 @@ try:
     tracks = track_rows()
     all_tracks = all_track_rows()
     teams = team_rows()
+    comebacks = data.comebacks()
     database_ok = True
 except data.DatabaseUnavailable:
     database_ok = False
@@ -143,6 +145,7 @@ if database_ok:
         "tracks": all_tracks, "min_races": MIN_RACES, "first_year": numbers["first_year"],
     })
     register("team")(key="team", data={"teams": teams, "season": season})
+    register("exceptions")(key="exceptions", data={**comebacks, "races": numbers["races"]})
 else:
     st.html(
         '<div class="in notice"><b>The race data is not available right now.</b> '

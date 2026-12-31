@@ -121,3 +121,13 @@ def teams(year, names):
         JOIN constructors k USING (constructor_id)
         WHERE t.year = %s AND k.name = ANY(%s)
     """, (year, list(names)))
+
+
+@st.cache_data(ttl=CACHE_SECONDS)
+def comebacks():
+    """Wins from far back (the rule is in the view comeback_wins) and how many of them had a safety car."""
+    return query("""
+        SELECT count(*)::int AS wins,
+               count(*) FILTER (WHERE had_safety_car)::int AS with_safety_car
+        FROM comeback_wins
+    """)[0]
