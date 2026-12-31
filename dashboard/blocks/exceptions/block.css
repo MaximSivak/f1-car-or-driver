@@ -1,5 +1,22 @@
-/* Night city screen: dark-blue sky, text at the top. Yellow is used only for the safety car. */
-.nt { position: relative; height: min(calc(100svh - 64px), 1100px); min-height: 560px; overflow: hidden; background: linear-gradient(#10151f, #1a2437 45%, #34466a 74%); color: #fff }
+/* Night city screen: dark-blue sky, text at the top, city and car at the bottom.
+   Yellow is used only for the safety car.
+   --H: height of the houses, --W: height of the wall. */
+.nt { position: relative; height: min(calc(100svh - 64px), 1100px); min-height: 560px; overflow: hidden; background: linear-gradient(#10151f, #1a2437 45%, #34466a 74%); color: #fff; --H: clamp(150px, 34svh, 380px); --W: clamp(38px, 7.4svh, 80px) }
+
+/* City layers. Each picture repeats to the right; the layer is one picture (--w) wider than the screen
+   and slides left by exactly one picture, then starts again: the jump back cannot be seen.
+   --w = height x (width / height of the picture drawn in block.js); --d = time for one picture. */
+.nt .lay { position: absolute; left: 0; width: calc(100% + var(--w)); background-repeat: repeat-x; background-position: 0 100%; background-size: auto 100%; animation: sl var(--d) linear infinite; will-change: transform }
+@keyframes sl { to { transform: translateX(calc(-1 * var(--w))) } }
+.nt .far { bottom: 25%; height: var(--H); --w: calc(var(--H) * 5.33333); --d: 80s }    /* 1600 x 300, slow */
+.nt .near { bottom: 22%; height: var(--H); --w: calc(var(--H) * 5.33333); --d: 23s }   /* 1600 x 300, faster */
+.nt .wall { bottom: 20%; height: var(--W); --w: calc(var(--W) * 12.63158); --d: 1.9s } /* 960 x 76, fast */
+.nt .road { position: absolute; inset: auto 0 0; height: 20.4%; background: linear-gradient(#46536f, #222b3d) }
+
+/* Dark grey car: stands still on the road, only its wheels turn. Above the city, in front of the text layer. */
+.nt .ncar { position: absolute; z-index: 4; width: clamp(300px, 42vw, 820px); right: 7vw; bottom: 32px; --bd: #23262e; --sh: #0c0d11; --hi: #4a505e; --ca: #08090c; --ty: #050608 }
+.nt .ncar .ed { stroke-opacity: .5 }
+
 .nt h2 { color: #fff }
 .nt .in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 5vw; align-items: start; padding-top: clamp(24px, 5svh, 64px) }
 .nt .huge { font: 400 clamp(72px, min(11vw, 21svh), 230px)/1 Anton, Impact, sans-serif; white-space: nowrap; margin-top: clamp(8px, 1.8svh, 20px) }
@@ -9,3 +26,4 @@
 .nt .sf b { display: block; font-weight: 400; font-size: 1.75em; line-height: 1.1; white-space: nowrap }
 
 @media (max-width: 900px) { .nt .in { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 600px) { .nt .ncar { right: 3vw } }

@@ -36,6 +36,12 @@ h3 { font-size: 19px; line-height: 1.25; font-weight: 800; font-stretch: 125%; c
 /* Car parts: each car sets its colours through these variables. */
 .bd { fill: var(--bd) } .sh { fill: var(--sh) } .hi { fill: var(--hi) }
 .ca { fill: var(--ca, #15151b) } .ty { fill: var(--ty, #08080a) }
+/* Side view car (#car): light edge lines, dark struts, spinning wheels.
+   The wheels stop with the pause through --ps, because they sit inside <use>. */
+.ed { fill: none; stroke: #fff; stroke-opacity: .35; stroke-width: 2.5; stroke-linecap: round }
+.st { fill: none; stroke: var(--ca, #15151b); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round }
+.wh { transform-box: fill-box; transform-origin: center; animation: spin .55s linear infinite; animation-play-state: var(--ps, running) }
+@keyframes spin { to { transform: rotate(360deg) } }
 
 /* Pause motion: the menu puts the class "still" on <body>.
    --ps reaches the wheels inside <use>, where a normal selector cannot. */

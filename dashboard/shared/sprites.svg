@@ -12,4 +12,20 @@
 <path class="sh" d="M36 49L112 46V58L36 55Z"/><path class="bd" d="M6 20H28V84H6Z"/><path class="hi" d="M6 20H28V27H6ZM6 77H28V84H6Z"/><path class="ca" d="M16 27H19V77H16Z"/>
 <path class="bd" d="M240 10H252C258 28 270 40 274 46V58C270 64 258 76 252 94H240C246 76 250 60 250 52C250 44 246 28 240 10Z"/>
 <ellipse class="ca" cx="138" cy="52" rx="23" ry="11"/><circle class="hi" cx="135" cy="52" r="7.5"/><path d="M162 52H148Q138 40 124 44M148 52Q138 64 124 60" fill="none" stroke="#33333c" stroke-width="3.5"/></symbol>
+<!-- Dark racing car seen from the side (night city in the exceptions block). Wheels: class "wh". -->
+<symbol id="car" viewBox="0 0 690 178">
+<path class="ca" d="M140 150H500L548 160H132Z"/><path class="ca" d="M60 58H74L92 122H78ZM84 108L120 100V112L88 120Z"/>
+<path class="bd" d="M84 124C120 104 200 84 262 68C284 60 300 53 318 52C330 52 337 61 341 76L348 95C372 98 398 95 420 97C480 104 560 122 640 144C652 148 652 154 640 156L560 152H150C120 148 96 140 84 124Z"/>
+<path class="hi" d="M420 97C480 104 560 122 640 144C650 147 648 150 640 150C560 136 480 122 402 114C392 106 402 97 420 97Z"/>
+<path class="hi" d="M130 105L264 70L284 62L262 86L176 104Z"/>
+<path class="sh" d="M148 151C160 128 214 124 262 114C300 104 344 102 372 108C386 112 388 126 380 134C368 146 372 151 392 152Z"/>
+<path class="bd" d="M168 131C210 119 250 116 300 107C330 102 358 102 374 108C340 116 270 128 168 131Z"/><path class="ed" d="M182 126C230 117 270 111 304 106C326 102 344 102 358 104"/>
+<path class="ca" d="M354 111C372 107 386 113 384 124C381 133 364 134 356 127Z"/><path class="hi" d="M200 142H352L346 148H196Z"/>
+<path class="ca" d="M309 59C318 55 328 57 332 67L335 76L314 78ZM300 44H322V50H314V54H306V50H300Z"/>
+<path class="ca" d="M340 97C342 88 402 87 414 97Z"/><circle class="hi" cx="366" cy="81" r="14"/><path class="ca" d="M366 75H381L380 86H366Z"/>
+<path class="st" d="M328 79C344 64 376 60 396 72C406 78 414 88 422 99M394 71L405 97"/><path class="bd" d="M424 84H444L448 93H430Z"/><path class="st" style="stroke-width:3" d="M436 93L430 100"/>
+<path class="bd" d="M22 54Q22 46 31 46H84Q92 46 91 54L84 94Q80 114 62 114H40Q32 114 31 105Z"/><path class="hi" d="M22 54Q22 46 31 46H84Q92 46 91 54L89 64H24Z"/><path class="ed" d="M34 72H84"/>
+<path class="bd" d="M566 150L676 158V163H560ZM574 141L668 150V155H570Z"/><path class="ca" d="M560 164H680V168H556Z"/><path class="hi" d="M648 136Q672 136 680 150V166H646Z"/><path class="ca" d="M20 92H28V108H20Z" style="fill:#ff3a28"/>
+<g class="wh"><circle class="ty" cx="122" cy="127" r="43"/><circle cx="122" cy="127" r="34" fill="none" stroke="#e10600" stroke-width="4" stroke-dasharray="70 37"/><circle cx="122" cy="127" r="26" fill="#3a3a44"/><path d="M122 103V151M98 127H146M105 110L139 144M139 110L105 144" stroke="#8b8b97" stroke-width="3.5"/><circle cx="122" cy="127" r="6" fill="#d7d7dd"/></g>
+<g class="wh"><circle class="ty" cx="522" cy="127" r="43"/><circle cx="522" cy="127" r="34" fill="none" stroke="#e10600" stroke-width="4" stroke-dasharray="70 37"/><circle cx="522" cy="127" r="26" fill="#3a3a44"/><path d="M522 103V151M498 127H546M505 110L539 144M539 110L505 144" stroke="#8b8b97" stroke-width="3.5"/><circle cx="522" cy="127" r="6" fill="#d7d7dd"/></g></symbol>
 </defs></svg>
